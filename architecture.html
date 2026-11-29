@@ -373,6 +373,10 @@
         <p style="margin-top:10px">The SDK serializes JSON itself — values are stored as plain
         objects (<code>api/_lib/store.js</code>). A file-based store with the same interface
         stands in locally when Redis env vars are absent.</p>
+        <p>A daily Vercel cron (09:00 UTC) calls <code>/api/keepalive</code>, which writes one
+        <code>keepalive</code> key (3-day TTL). Upstash archives a free database left idle for
+        weeks, and only rooms use Redis, so a quiet spell would otherwise take rooms offline.
+        The endpoint requires Vercel's <code>CRON_SECRET</code> bearer token and refuses without it.</p>
       </div>
       <div class="card">
         <h3 style="color:var(--teal)">Neon — durable leaderboard</h3>
@@ -585,7 +589,7 @@
     <pre class="repomap">index.html                  the game — built artifact, fully self-contained
 version.txt                 build stamp the page polls for the update banner
 architecture.html           this page
-vercel.json                 git auto-deploy off · /architecture rewrite · security headers
+vercel.json                 git auto-deploy off · daily keep-alive cron · rewrites · security headers
 api/
   _lib/store.js             Upstash Redis wrapper + file-store dev fallback
   _lib/rooms.js             codes · decks · scoring · lazy transitions · round detail
@@ -597,6 +601,7 @@ api/
   state.js · leaderboard.js polling endpoint · hall top 20 + ?detail replay
   solo.js                   recorded solo attempts (random world, server-scored)
   admin.js                  ADMIN_TOKEN-gated actions (clear · archive season)
+  keepalive.js              daily cron: one Redis write so Upstash never archives it (CRON_SECRET)
   weekly.js · _lib/weekly.js  weekly expedition: seeded or random deck, server-scored
   config.js                 serves the referrer-locked Maps key
 photos/                     202 famous-place photos, served statically (third-party; see /credits)

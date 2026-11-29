@@ -48,6 +48,8 @@ guesses the same locations under one timer, and reveals show all pins.
 
 - **Room state** lives in Upstash Redis (`api/_lib/store.js`) with a 4-hour TTL.
   Locally, without Redis env vars, a file-based store in the temp dir is used.
+  A daily Vercel cron (`/api/keepalive`, needs `CRON_SECRET` in Production)
+  writes one key so Upstash never archives the database for inactivity.
 - **Scoring is server-side** (`api/guess.js`) against `shared/locations.js` —
   the same array embedded in the client; order must stay in sync (rebuild after edits).
 - **All-time leaderboard** persists to Neon Postgres (`leaderboard` table,
